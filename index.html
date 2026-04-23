@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>JSEC — Tracker de Estudos</title>
+
+  <!-- Fontes do Google -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+
+  <!-- Estilos externos -->
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- ─── CABEÇALHO ──────────────────────────────────────────────────────── -->
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">⟨/⟩</div>
+        <div>
+          <div class="logo-text">JS<span>EC</span></div>
+          <div class="logo-sub">Study Progress Tracker</div>
+        </div>
+      </div>
+      <!-- Preenchido pelo JS: renderHeader() -->
+      <div class="header-date" id="headerDate"></div>
+    </div>
+  </header>
+
+  <!-- ─── STREAK BAR ─────────────────────────────────────────────────────── -->
+  <div class="streak-bar">
+    <div>
+      <!-- Preenchido pelo JS: renderStreak() -->
+      <div class="streak-num" id="streakNum">0</div>
+    </div>
+    <div>
+      <div class="streak-label">dias de streak 🔥</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:2px;" id="streakMsg">
+        Registre uma sessão hoje para começar!
+      </div>
+    </div>
+    <div style="margin-left:auto;text-align:right;">
+      <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;">Total de horas</div>
+      <div style="font-family:var(--font-head);font-size:22px;font-weight:800;color:var(--accent2);" id="totalHrs">0h</div>
+    </div>
+  </div>
+
+  <!-- ─── NAVEGAÇÃO ──────────────────────────────────────────────────────── -->
+  <nav class="nav-tabs">
+    <button class="nav-tab active"  onclick="switchTab('dashboard')">Dashboard</button>
+    <button class="nav-tab"         onclick="switchTab('registro')">+ Registrar</button>
+    <button class="nav-tab"         onclick="switchTab('roadmap')">Roadmap JS</button>
+    <button class="nav-tab"         onclick="switchTab('skills')">Skill Tree</button>
+    <button class="nav-tab"         onclick="switchTab('reflexao')">Reflexão</button>
+    <button class="nav-tab"         onclick="switchTab('historico')">Histórico</button>
+  </nav>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════ -->
+  <!-- PAINEL: DASHBOARD                                                       -->
+  <!-- ═══════════════════════════════════════════════════════════════════════ -->
+  <div class="panel active" id="panel-dashboard">
+
+    <!-- Cards de métricas (preenchidos por renderMetrics()) -->
+    <div class="metrics" id="metricsRow"></div>
+
+    <!-- Grade semanal + Progresso JS -->
+    <div class="row2" style="gap:16px;">
+
+      <div>
+        <div class="section-title">Esta semana</div>
+        <div class="card" style="padding:14px 16px;">
+          <!-- Nomes dos dias fixos -->
+          <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px;">
+            <div class="wday-name">D</div>
+            <div class="wday-name">S</div>
+            <div class="wday-name">T</div>
+            <div class="wday-name">Q</div>
+            <div class="wday-name">Q</div>
+            <div class="wday-name">S</div>
+            <div class="wday-name">S</div>
+          </div>
+          <!-- Células preenchidas por renderWeekStrip() -->
+          <div class="week-strip" id="weekStrip"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">Progresso JS</div>
+        <div class="card" style="padding:14px 16px;">
+          <!-- Barras por fase, preenchidas por renderJsProgress() -->
+          <div id="jsProgressList"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Heatmap de atividade -->
+    <div class="section-title" style="margin-top:4px;">Atividade — últimas 6 semanas</div>
+    <div class="card" style="padding:14px 16px;">
+      <!-- Células preenchidas por renderHeatmap() -->
+      <div class="heatmap-wrap" id="heatmap"></div>
+      <!-- Legenda do heatmap -->
+      <div style="display:flex;align-items:center;gap:6px;margin-top:10px;font-size:10px;color:var(--muted);">
+        <span>Nenhum</span>
+        <div style="width:10px;height:10px;border-radius:2px;" class="h0"></div>
+        <div style="width:10px;height:10px;border-radius:2px;" class="h1"></div>
+        <div style="width:10px;height:10px;border-radius:2px;" class="h2"></div>
+        <div style="width:10px;height:10px;border-radius:2px;" class="h3"></div>
+        <div style="width:10px;height:10px;border-radius:2px;" class="h4"></div>
+        <span>Muito</span>
+        <span style="margin-left:auto;" id="heatTotal"></span>
+      </div>
+    </div>
+
+    <!-- Últimas entradas -->
+    <div class="section-title">Últimas entradas</div>
+    <div class="entry-list" id="recentList"></div>
+
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════ -->
+  <!-- PAINEL: REGISTRAR SESSÃO                                                -->
+  <!-- ═══════════════════════════════════════════════════════════════════════ -->
+  <div class="panel" id="panel-registro">
+    <div class="card">
+      <div class="section-title">Nova Sessão de Estudo</div>
+
+      <div class="row2">
+        <div class="field">
+          <label>Tópico estudado</label>
+          <input type="text" id="r-topic" placeholder="ex: Closures, Promises, DOM..."/>
+        </div>
+        <div class="field">
+          <label>Categoria</label>
+          <select id="r-cat">
+            <option value="js-fundamentos">JS — Fundamentos</option>
+            <option value="js-intermediario">JS — Intermediário</option>
+            <option value="js-avancado">JS — Avançado</option>
+            <option value="js-projetos">JS — Projetos</option>
+            <option value="sec-intro">Cybersec — Intro</option>
+            <option value="outros">Outros</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row3">
+        <div class="field">
+          <label>Tempo (minutos)</label>
+          <input type="number" id="r-time" placeholder="90" min="1" max="600"/>
+        </div>
+        <div class="field">
+          <label>Dificuldade (1–5)</label>
+          <input type="number" id="r-diff" placeholder="3" min="1" max="5"/>
+        </div>
+        <div class="field">
+          <label>Exercícios feitos</label>
+          <input type="number" id="r-exer" placeholder="0" min="0"/>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>O que aprendi</label>
+        <textarea id="r-learned" placeholder="Descreva os conceitos estudados, exemplos, descobertas..."></textarea>
+      </div>
+      <div class="field">
+        <label>Dúvidas / bloqueios</label>
+        <textarea id="r-doubt" placeholder="O que ficou confuso?" style="min-height:60px;"></textarea>
+      </div>
+      <div class="field">
+        <label>Próximo passo</label>
+        <input type="text" id="r-next" placeholder="ex: Praticar async/await com APIs reais..."/>
+      </div>
+      <div class="field">
+        <label>Recurso utilizado</label>
+        <input type="text" id="r-resource" placeholder="ex: MDN, Eloquent JS cap. 5, YouTube..."/>
+      </div>
+
+      <div class="field">
+        <label>Energia / foco hoje</label>
+        <div class="mood-row" id="moodRow">
+          <button class="mood-btn" onclick="pickMood(this,'💤')">💤 Cansado</button>
+          <button class="mood-btn" onclick="pickMood(this,'😐')">😐 Neutro</button>
+          <button class="mood-btn" onclick="pickMood(this,'🙂')">🙂 Focado</button>
+          <button class="mood-btn" onclick="pickMood(this,'😤')">😤 No grind</button>
+          <button class="mood-btn" onclick="pickMood(this,'🚀')">🚀 Flow total</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Avaliação da sessão</label>
+        <div class="stars" id="starRow">
+          <span class="star" onclick="setStar(1)">★</span>
+          <span class="star" onclick="setStar(2)">★</span>
+          <span class="star" onclick="setStar(3)">★</span>
+          <span class="star" onclick="setStar(4)">★</span>
+          <span class="star" onclick="setStar(5)">★</span>
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-top:6px;">
+        <button class="btn btn-primary" onclick="saveEntry()">Salvar sessão</button>
+        <button class="btn btn-blue"    onclick="aiTip()">✦ Dica do mentor AI ↗</button>
+      </div>
+
+      <!-- Resposta da IA (oculto até clicar no botão) -->
+      <div id="aiTipBox" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════ -->
+  <!-- PAINEL: ROADMAP                                                         -->
+  <!-- ═══════════════════════════════════════════════════════════════════════ -->
+  <div class="panel" id="panel-roadmap">
+    <div class="card" style="margin-bottom:20px;">
+      <div style="font-family:var(--font-head);font-size:13px;font-weight:700;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:4px;">
+        Trilha de carreira
+      </div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.8;">
+        JavaScript sólido é a base. Com ele você entende como a web funciona, o que abre caminho direto
+        para Cybersecurity — especialmente pentest web, análise de vulnerabilidades JS, e engenharia reversa
+        de aplicações.
+      </div>
+    </div>
+    <!-- Fases preenchidas por renderRoadmap() -->
+    <div class="roadmap" id="roadmapEl"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════ -->
+  <!-- PAINEL: SKILL TREE                                                      -->
+  <!-- ═══════════════════════════════════════════════════════════════════════ -->
+  <div class="panel" id="panel-skills">
+
+    <!-- Barra de progresso geral -->
+    <div class="card" style="margin-bottom:16px;padding:14px 18px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div>
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px;">
+            Progresso geral JS
+          </div>
+          <div class="progress-wrap" style="width:300px;">
+            <div class="progress-fill" id="overallBar" style="width:0%"></div>
+          </div>
+        </div>
+        <div style="font-family:var(--font-head);font-size:22px;font-weight:800;color:var(--accent);" id="overallPct">
+          0%
+        </div>
+      </div>
+    </div>
+
+    <!-- Filtro por fase -->
+    <div class="field" style="max-width:400px;margin-bottom:16px;">
+      <label>Filtrar por fase</label>
+      <select id="phaseFilter" onchange="renderSkills()">
+        <option value="">Todas</option>
+        <option value="Fundamentos">Fundamentos</option>
+        <option value="Intermediário">Intermediário</option>
+        <option value="Avançado">Avançado</option>
+        <option value="Projetos">Projetos</option>
+      </select>
+    </div>
+
+    <!-- Lista de skills (preenchida por renderSkills()) -->
+    <div class="skill-tree" id="skillTree"></div>
+
+    <!-- Formulário para adicionar skill personalizada -->
+    <div class="card" style="margin-top:20px;">
+      <div class="section-title">Adicionar skill personalizada</div>
+      <div class="row3">
+        <div class="field">
+          <label>Nome da skill</label>
+          <input type="text" id="sk-name" placeholder="ex: WebSockets"/>
+        </div>
+        <div class="field">
+          <label>Fase</label>
+          <select id="sk-phase">
+            <option>Fundamentos</option>
+            <option>Intermediário</option>
+            <option>Avançado</option>
+            <option>Projetos</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Prioridade</label>
+          <select id="sk-prio">
+            <option value="alta">Alta</option>
+            <option value="media" selected>Média</option>
+            <option value="baixa">Baixa</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="addSkill()">Adicionar</button>
+    </div>
+
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════ -->
+  <!-- PAINEL: REFLEXÃO SEMANAL                                                -->
+  <!-- ═══════════════════════════════════════════════════════════════════════ -->
+  <div class="panel" id="panel-reflexao">
+    <div class="card">
+      <div class="section-title">Reflexão Semanal</div>
+
+      <!-- Prompts de escrita (preenchidos por renderReflPrompts()) -->
+      <div id="reflPrompts"></div>
+
+      <div class="field">
+        <label>Maior conquista desta semana</label>
+        <textarea id="rf-1" placeholder="O que te deixou mais orgulhoso?"></textarea>
+      </div>
+      <div class="field">
+        <label>O que funcionou no seu estudo?</label>
+        <textarea id="rf-2" placeholder="Método, horário, recurso..."></textarea>
+      </div>
+      <div class="field">
+        <label>O que travas ou frustrou?</label>
+        <textarea id="rf-3" placeholder="Seja honesto — isso ajuda a melhorar."></textarea>
+      </div>
+      <div class="field">
+        <label>Meta da semana que vem</label>
+        <input type="text" id="rf-goal" placeholder="ex: Terminar módulo de Promises, fazer 3 projetos pequenos..."/>
+      </div>
+      <div class="field">
+        <label>
+          Satisfação geral (1–10):
+          <span id="rfVal" style="color:var(--accent);font-size:15px;font-weight:700;">7</span>
+        </label>
+        <input
+          type="range" min="1" max="10" value="7" id="rfRange"
+          oninput="document.getElementById('rfVal').textContent = this.value"
+          style="width:100%;margin-top:6px;"
+        />
+      </div>
+
+      <div class="btn-row" style="margin-top:4px;">
+        <button class="btn btn-primary" onclick="saveReflection()">Salvar reflexão</button>
+        <button class="btn btn-blue"    onclick="aiWeekAnalysis()">✦ Análise semanal AI ↗</button>
+      </div>
+
+      <!-- Resposta da IA (oculto até clicar) -->
+      <div id="aiWeekBox" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════ -->
+  <!-- PAINEL: HISTÓRICO                                                        -->
+  <!-- ═══════════════════════════════════════════════════════════════════════ -->
+  <div class="panel" id="panel-historico">
+
+    <!-- Filtros de busca -->
+    <div class="card" style="margin-bottom:16px;padding:14px 16px;">
+      <div class="row2">
+        <div class="field" style="margin:0;">
+          <label>Buscar</label>
+          <input type="text" id="h-search" placeholder="Tópico, recurso..." oninput="renderHistory()"/>
+        </div>
+        <div class="field" style="margin:0;">
+          <label>Categoria</label>
+          <select id="h-filter" onchange="renderHistory()">
+            <option value="">Todas</option>
+            <option value="js-fundamentos">JS — Fundamentos</option>
+            <option value="js-intermediario">JS — Intermediário</option>
+            <option value="js-avancado">JS — Avançado</option>
+            <option value="js-projetos">JS — Projetos</option>
+            <option value="sec-intro">Cybersec — Intro</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contagem de entradas -->
+    <div style="font-size:11px;color:var(--muted);margin-bottom:10px;" id="histCount"></div>
+
+    <!-- Lista de entradas (preenchida por renderHistory()) -->
+    <div class="entry-list" id="histList"></div>
+
+  </div>
+
+</div><!-- /.wrap -->
+
+<!-- Script externo — carregado no final do body para garantir que o DOM está pronto -->
+<script src="app.js"></script>
+
+</body>
+</html>
